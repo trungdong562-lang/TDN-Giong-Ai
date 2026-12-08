@@ -1,0 +1,22 @@
+name: Build VST3 (Windows)
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - name: Cai Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Tao file cai dat .exe
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup *\ISCC.exe" | Select-Object -First 1
+          & $iscc.FullName installer\setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TDN-Giong-Ai-Setup
+          path: installer/Output/TDN-Giong-Ai-Setup.exe
+          if-no-files-found: error
