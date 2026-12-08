@@ -14,4 +14,4 @@ Compression=lzma2
 SolidCompression=yes
 
 [Files]
-Source: "..\build\GiongAI_artefacts\Release\VST3\TDN Giong Ai.vst3\*"; DestDir: "{commoncf64}\VST3\TDN Giong Ai.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "build\GiongAI_artefacts\Release\VST3\TDN Giong Ai.vst3\*"; DestDir: "{commoncf64}\VST3\TDN Giong Ai.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs

@@ -7,7 +7,7 @@ if(DEFINED JUCE_DIR_LOCAL)
   add_subdirectory(${JUCE_DIR_LOCAL} juce)
 else()
   include(FetchContent)
-  FetchContent_Declare(juce GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 9.0.7 GIT_SHALLOW TRUE)
+  FetchContent_Declare(juce GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 9.0.6 GIT_SHALLOW TRUE)
   FetchContent_MakeAvailable(juce)
 endif()
 
@@ -20,7 +20,7 @@ juce_add_plugin(GiongAI
   VST3_CATEGORIES Fx "Pitch Shift"
   COPY_PLUGIN_AFTER_BUILD FALSE)
 
-target_sources(GiongAI PRIVATE Source/Plugin.cpp)
+target_sources(GiongAI PRIVATE Plugin.cpp)
 target_compile_definitions(GiongAI PUBLIC
   JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0
   JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XCURSOR=0 JUCE_USE_XRENDER=0 JUCE_USE_XSHM=0)
