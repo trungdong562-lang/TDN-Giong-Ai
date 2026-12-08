@@ -1,0 +1,44 @@
+name: Build VST3 (Windows)
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - name: Cai Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Tao file cai dat .exe
+        shell: pwsh
+        run: |
+          $vst = Get-ChildItem build -Recurse -Directory -Filter "*.vst3" | Select-Object -First 1
+          if (-not $vst) { Write-Error "Khong tim thay thu muc .vst3"; exit 1 }
+          Write-Host "VST3: $($vst.FullName)"
+          $iss = @"
+          [Setup]
+          AppName=TDN Giong Ai
+          AppVersion=1.0.0
+          AppPublisher=TDN
+          DefaultDirName={autopf}\TDN Giong Ai
+          DisableDirPage=yes
+          DisableProgramGroupPage=yes
+          PrivilegesRequired=admin
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+          OutputDir=Output
+          OutputBaseFilename=TDN-Giong-Ai-Setup
+          Compression=lzma2
+          SolidCompression=yes
+          [Files]
+          Source: "$($vst.FullName)\*"; DestDir: "{commoncf64}\VST3\TDN Giong Ai.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
+          "@
+          Set-Content -Path giongai.iss -Value $iss -Encoding utf8
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup *\ISCC.exe" | Select-Object -First 1
+          & $iscc.FullName giongai.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TDN-Giong-Ai-Setup
+          path: Output/TDN-Giong-Ai-Setup.exe
+          if-no-files-found: error
